@@ -335,7 +335,11 @@ test('かくれんぼ: 草むらに触ると見つかり、3 匹そろうと隠�
   await expect(spots).toHaveCount(6);
 });
 
-test('はなび: 触ると花火が開き、連打しても動き続ける', async ({ page }) => {
+test('はなび: 触ると花火が開き、連打してもたまらずに夜空へ戻る', async ({ page }) => {
+  test.slow();
+  // 描画の速さに左右されないよう、時計を止めて進める。
+  await page.clock.install({ time: '2026-01-01T00:00:00' });
+  await page.goto('./');
   const stage = await open(page, 'はなび');
   const lit = () =>
     stage.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
@@ -343,11 +347,14 @@ test('はなび: 触ると花火が開き、連打しても動き続ける', asy
       return data.some((value) => value > 0);
     });
   const { width, height } = page.viewportSize()!;
+  await page.clock.pauseAt('2026-01-01T00:01:00');
   for (let i = 0; i < 20; i++) await page.touchscreen.tap(width * (0.2 + (i % 4) * 0.2), height * 0.4);
-  await expect.poll(lit).toBe(true);
+  await page.clock.runFor(800);
+  expect(await lit()).toBe(true);
   await expect(stage.locator('.audience .is-happy')).toHaveCount(3);
-  // 打ち上げをやめると、夜空に戻る。
-  await expect.poll(lit, { timeout: 6000 }).toBe(false);
+  // 触らないでいると次が自動で上がる 5 秒後より前に、20 回分が消え終わる。
+  await page.clock.runFor(3900);
+  expect(await lit()).toBe(false);
 });
 
 test('たまご: 4 回触ると生まれて、次の卵が出る', async ({ page }) => {

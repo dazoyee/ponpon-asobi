@@ -132,13 +132,16 @@ function mount(field: HTMLElement, signal: AbortSignal): void {
     });
   };
 
-  const streak = (from: Point, to: Point, width: number, color: string, alpha: number) => {
+  /** 同じ色の線をまとめて描く。1 本ずつ描くより軽く、古い端末でも動きが遅くならない。 */
+  const streak = (lines: readonly (readonly [Point, Point])[], width: number, color: string, alpha: number) => {
     brush.globalAlpha = Math.max(0, Math.min(1, alpha));
     brush.strokeStyle = color;
     brush.lineWidth = width;
     brush.beginPath();
-    brush.moveTo(from.x, from.y);
-    brush.lineTo(to.x, to.y);
+    for (const [from, to] of lines) {
+      brush.moveTo(from.x, from.y);
+      brush.lineTo(to.x, to.y);
+    }
     brush.stroke();
   };
 
@@ -160,7 +163,7 @@ function mount(field: HTMLElement, signal: AbortSignal): void {
       const before = riseAt(rocket);
       rocket.age += seconds;
       const now = riseAt(rocket);
-      streak({ x: before.x, y: before.y + 16 }, now, 6, '#ffe9a8', 1);
+      streak([[{ x: before.x, y: before.y + 16 }, now]], 6, '#ffe9a8', 1);
     }
     const ready = rockets.find((rocket) => rocket.age >= RISE_SECONDS);
     if (ready && sinceBloom >= BLOOM_INTERVAL) {
@@ -171,10 +174,10 @@ function mount(field: HTMLElement, signal: AbortSignal): void {
     for (const flower of blooms) {
       flower.age += seconds;
       const alpha = 1.15 - (flower.age / BLOOM_SECONDS) ** 2 * 1.15;
+      const tail = Math.max(0, flower.age - 0.15);
       for (const { pattern, color } of flower.rings) {
-        for (const go of pattern) {
-          streak(spreadAt(flower, go, Math.max(0, flower.age - 0.15)), spreadAt(flower, go, flower.age), 7, color, alpha);
-        }
+        const lines = pattern.map((go) => [spreadAt(flower, go, tail), spreadAt(flower, go, flower.age)] as const);
+        streak(lines, 7, color, alpha);
       }
     }
     blooms = blooms.filter(({ age }) => age < BLOOM_SECONDS);
@@ -183,7 +186,8 @@ function mount(field: HTMLElement, signal: AbortSignal): void {
       spark.age += seconds;
       const x = spark.at.x + spark.go.x * spark.age;
       const y = spark.at.y + spark.go.y * spark.age + 120 * spark.age ** 2;
-      streak({ x: x - spark.go.x * 0.03, y: y - spark.go.y * 0.03 }, { x, y }, 5, spark.color, 1 - spark.age / 0.6);
+      const tail = { x: x - spark.go.x * 0.03, y: y - spark.go.y * 0.03 };
+      streak([[tail, { x, y }]], 5, spark.color, 1 - spark.age / 0.6);
     }
     sparks = sparks.filter(({ age }) => age < 0.6);
   });
