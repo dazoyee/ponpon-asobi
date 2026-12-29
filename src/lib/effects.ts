@@ -3,7 +3,8 @@ import { randomBetween } from './random';
 import { sound } from './sound';
 
 const PAPER = ['#ef5b45', '#ffc933', '#4aa8e8', '#6cbf5a', '#ffffff', '#8f6fd6'];
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** 端末の「視差効果を減らす」が入っているか。 */
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function fly(field: HTMLElement, node: HTMLElement, frames: Keyframe[], ms: number, easing = 'ease-out'): void {
   field.append(node);
@@ -19,6 +20,52 @@ export function ripple(field: HTMLElement, at: Point): void {
   node.style.left = `${at.x}px`;
   node.style.top = `${at.y}px`;
   fly(field, node, [{ scale: 0.2, opacity: 0.8 }, { scale: 1, opacity: 0 }], 450);
+}
+
+/** こすったときに浮かぶ泡。 */
+export function bubble(field: HTMLElement, at: Point): void {
+  const node = el('i', 'bubble');
+  const size = randomBetween(0.6, 1.3);
+  node.style.left = `${at.x + randomBetween(-22, 22)}px`;
+  node.style.top = `${at.y + randomBetween(-16, 16)}px`;
+  fly(
+    field,
+    node,
+    [
+      { translate: '0 0', scale: size * 0.4, opacity: 0.95 },
+      { translate: `${randomBetween(-24, 24)}px ${randomBetween(-90, -50)}px`, scale: size, opacity: 0 },
+    ],
+    800,
+  );
+}
+
+/** きれいになった場所で光る星。 */
+export function sparkle(field: HTMLElement, at: Point): void {
+  const node = el(
+    'i',
+    'sparkle',
+    '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0Z" fill="#fff27a" stroke="#ffffff" stroke-width="2"/></svg>',
+  );
+  node.style.left = `${at.x}px`;
+  node.style.top = `${at.y}px`;
+  fly(
+    field,
+    node,
+    [
+      { scale: 0, rotate: '-40deg', opacity: 1 },
+      { scale: 1.2, rotate: '10deg', opacity: 1, offset: 0.4 },
+      { scale: 0, rotate: '50deg', opacity: 1 },
+    ],
+    700,
+  );
+}
+
+/** 上から落ちる水のつぶ。 */
+export function waterDrop(field: HTMLElement, at: Point): void {
+  const node = el('i', 'water-drop');
+  node.style.left = `${at.x + randomBetween(-46, 46)}px`;
+  node.style.top = `${at.y + randomBetween(0, 20)}px`;
+  fly(field, node, [{ translate: '0 0', opacity: 0.95 }, { translate: '0 170px', opacity: 0.2 }], 380, 'ease-in');
 }
 
 export function burst(field: HTMLElement, at: Point, color: string): void {
@@ -75,6 +122,13 @@ export function floatWord(field: HTMLElement, at: Point, word: string): void {
   const half = node.offsetWidth / 2 + 8;
   node.style.left = `${Math.max(half, Math.min(field.clientWidth - half, at.x))}px`;
   node.style.top = `${Math.max(90, at.y)}px`;
+  // 続けて触ったときに文字が重なって読めなくならないよう、同じ場所の前の言葉は消す。
+  for (const other of field.querySelectorAll<HTMLElement>('.float-word')) {
+    const near =
+      Math.abs(other.offsetLeft - node.offsetLeft) < (other.offsetWidth + node.offsetWidth) / 2 &&
+      Math.abs(other.offsetTop - node.offsetTop) < node.offsetHeight;
+    if (other !== node && near) other.remove();
+  }
   fly(
     field,
     node,

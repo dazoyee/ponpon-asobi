@@ -90,6 +90,52 @@ export const sound = {
   sweep() {
     hiss(2200, 0.4, 0.5);
   },
+  scrub() {
+    hiss(3000, 0.1, 0.3);
+  },
+  splash() {
+    hiss(1300, 0.3, 0.25);
+  },
+  sparkle() {
+    [1568, 2093, 2637].forEach((frequency, i) => tone(frequency, { seconds: 0.25, volume: 0.16, delay: i * 0.06 }));
+  },
+  crack() {
+    hiss(2600, 0.07, 0.9);
+    tone(900, { to: 480, seconds: 0.07, type: 'triangle', volume: 0.4 });
+  },
+  rustle() {
+    for (const delay of [0, 0.1, 0.2]) hiss(3600, 0.09, 0.4, delay);
+  },
+  launch() {
+    tone(480, { to: 1500, seconds: 0.36, volume: 0.12 });
+  },
+  boom() {
+    hiss(320, 0.6, 1);
+    tone(240, { to: 80, seconds: 0.35, volume: 0.5 });
+    hiss(4200, 0.5, 0.18, 0.12);
+  },
+  clatter() {
+    hiss(520, 0.07, 0.6);
+    hiss(700, 0.07, 0.5, 0.13);
+  },
+  whistle() {
+    for (const frequency of [466, 587]) tone(frequency, { seconds: 0.7, type: 'triangle', volume: 0.22 });
+  },
+  engine() {
+    tone(170, { to: 260, seconds: 0.16, type: 'triangle', volume: 0.3 });
+  },
+  horn() {
+    for (const delay of [0, 0.24]) tone(415, { seconds: 0.18, type: 'square', volume: 0.12, delay });
+  },
+  siren() {
+    tone(480, { to: 860, seconds: 0.5, type: 'triangle', volume: 0.25 });
+    tone(860, { to: 480, seconds: 0.5, type: 'triangle', volume: 0.25, delay: 0.5 });
+  },
+  ambulance() {
+    [960, 770, 960, 770].forEach((frequency, i) =>
+      tone(frequency, { seconds: 0.34, type: 'triangle', volume: 0.22, delay: i * 0.34 }),
+    );
+  },
   note(index: number, volume?: number) {
     mallet(SCALE[Math.max(0, Math.min(SCALE.length - 1, index))]!, volume);
   },

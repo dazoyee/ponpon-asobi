@@ -149,7 +149,7 @@ svg {
 
 .tiles {
   display: grid;
-  grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
 }
 
 .tile {
@@ -159,12 +159,14 @@ svg {
   justify-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 14px 10px 10px;
-  font-size: clamp(20px, 6vw, 30px);
+  padding: 12px 4px 10px;
+  /* いちばん長い 5 文字の名前が、折り返さずに収まる大きさ。 */
+  font-size: clamp(14px, 4.4vw, 32px);
   line-height: 1.2;
+  white-space: nowrap;
 }
 
-.tile:nth-last-child(-n + 2) {
+.tile:nth-last-child(-n + 4) {
   padding-bottom: calc(var(--safe-bottom) * 0.6 + 10px);
 }
 
@@ -213,18 +215,16 @@ svg {
   animation-delay: -2.3s;
 }
 
+.tile-art > .icon-shapes,
+.tile-art > .icon-counting {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 3cqw 6cqw;
+}
+
 .icon-shapes svg {
-  width: min(58cqh, 35cqw);
-  height: min(58cqh, 35cqw);
-  translate: 0 -16%;
-}
-
-.icon-shapes svg:nth-child(2) {
-  translate: 0 26%;
-}
-
-.icon-counting {
-  gap: 2cqw;
+  width: min(44cqh, 42cqw);
+  height: min(44cqh, 42cqw);
 }
 
 .icon-counting > span {
@@ -232,8 +232,8 @@ svg {
 }
 
 .icon-counting svg {
-  width: min(64cqh, 30cqw);
-  height: min(64cqh, 30cqw);
+  width: min(46cqh, 42cqw);
+  height: min(46cqh, 42cqw);
 }
 
 .icon-counting b {
@@ -243,7 +243,7 @@ svg {
   place-items: center;
   padding-top: 14%;
   color: #fff;
-  font-size: min(32cqh, 15cqw);
+  font-size: min(23cqh, 21cqw);
   line-height: 1;
 }
 
@@ -259,13 +259,74 @@ svg {
   align-self: flex-end;
 }
 
+.icon-train > span {
+  position: relative;
+  width: min(100cqw, 105cqh);
+}
+
+.icon-train .wagon-art {
+  width: 100%;
+}
+
+.icon-train .animal {
+  position: absolute;
+  top: 6%;
+  left: 16%;
+  width: 52%;
+}
+
+.icon-bath,
+.icon-hiding {
+  position: relative;
+}
+
+.icon-bath .animal {
+  width: min(66cqw, 72cqh);
+  margin-bottom: min(34cqw, 26cqh);
+}
+
+.icon-bath .animal + svg {
+  position: absolute;
+  width: min(100cqw, 130cqh);
+  translate: 0 min(24cqw, 27cqh);
+}
+
+.icon-hiding .animal {
+  width: min(66cqw, 72cqh);
+  margin-bottom: min(28cqw, 24cqh);
+}
+
+.icon-hiding .bush {
+  position: absolute;
+  width: min(98cqw, 120cqh);
+  translate: 0 min(24cqw, 26cqh);
+}
+
+.icon-sorting {
+  gap: 4cqw;
+}
+
+.icon-sorting svg {
+  position: relative;
+  width: min(48cqw, 62cqh);
+}
+
+.icon-sorting .ball-art {
+  width: min(32cqw, 42cqh);
+  margin: 0 auto min(-16cqw, -20cqh);
+}
+
 @media (orientation: landscape) {
   .tiles {
-    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
   }
 
   .tile {
-    font-size: clamp(18px, 6vh, 30px);
+    font-size: clamp(14px, 2.2vw, 28px);
+  }
+
+  .tile:nth-last-child(-n + 8) {
+    padding-bottom: calc(var(--safe-bottom) * 0.6 + 10px);
   }
 
   .strip {
@@ -738,6 +799,659 @@ svg {
   }
 }
 
+/* 指を親の要素だけで追うため、中の絵は指を受け取らない。 */
+.stroke-area * {
+  pointer-events: none;
+}
+
+.bubble,
+.sparkle,
+.water-drop {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.bubble,
+.suds {
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.sparkle {
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+}
+
+.water-drop {
+  width: 8px;
+  height: 18px;
+  margin: -9px -4px;
+  border-radius: 4px;
+  background: #d5f1ff;
+}
+
+/* でんしゃ */
+
+.railway {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sky {
+  position: relative;
+  flex: 1.1;
+  min-height: 0;
+}
+
+.hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  animation: scenery 6s linear infinite paused;
+}
+
+.hills svg {
+  flex: none;
+  width: 480px;
+  overflow: hidden;
+}
+
+.clouds {
+  position: absolute;
+  top: 12%;
+  left: 24%;
+  width: min(68vw, 90vh);
+}
+
+.train {
+  position: absolute;
+  bottom: -2px;
+  left: calc(50% - var(--train) / 2);
+  z-index: 1;
+  display: flex;
+  --train: min(94vw, 132vh);
+  width: var(--train);
+}
+
+.wagon {
+  position: relative;
+  flex: 1;
+}
+
+.wagon svg {
+  width: 100%;
+}
+
+.seat {
+  position: absolute;
+  top: 8%;
+  left: 24%;
+  width: 52%;
+  aspect-ratio: 1;
+}
+
+.wagon:last-child .seat {
+  left: 17%;
+}
+
+.track {
+  flex: none;
+  height: 24px;
+  border-top: 7px solid #6b5b7b;
+  background: repeating-linear-gradient(90deg, #8a5a35 0 18px, #a9845c 18px 48px);
+  animation: track 0.5s linear infinite paused;
+}
+
+.is-running .hills,
+.is-running .track {
+  animation-play-state: running;
+}
+
+.is-running .wagon {
+  animation: rattle 0.52s ease-in-out infinite;
+}
+
+.is-running .wagon:nth-child(2) {
+  animation-delay: -0.17s;
+}
+
+@media (orientation: landscape) {
+  .clouds {
+    top: 6%;
+    right: calc(var(--safe-right) + 2%);
+    left: auto;
+    width: 17vw;
+  }
+}
+
+.platform {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 0;
+  padding: 0 var(--clear-right) var(--safe-bottom) calc(var(--safe-left) + 16px);
+  background: #7cc46a;
+}
+
+.passenger {
+  width: min(28vw, 32vh);
+}
+
+.passenger svg {
+  width: 100%;
+}
+
+.is-aboard {
+  visibility: hidden;
+}
+
+/* くるま */
+
+.town {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: grid;
+  place-items: center;
+}
+
+.land {
+  position: relative;
+  container-type: size;
+  /* 使える広さの中で、地図の縦横比のまま最大にする。 */
+  width: min(100%, (100dvh - var(--clear-top) - var(--clear-bottom)) * var(--width) / var(--height));
+  aspect-ratio: var(--width) / var(--height);
+}
+
+.land > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.vehicle {
+  position: absolute;
+  width: max(26cqw, 34cqh);
+  aspect-ratio: 1.4;
+  /* 車輪が道の中央より少し下に来るようにする。 */
+  translate: -50% -72%;
+}
+
+@container (orientation: portrait) {
+  .vehicle {
+    width: 34cqw;
+  }
+}
+
+.vehicle-side {
+  position: relative;
+  display: block;
+}
+
+.vehicle-art {
+  position: relative;
+  width: 100%;
+}
+
+.driver {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+}
+
+.driver.is-behind {
+  z-index: 0;
+}
+
+.driver.is-behind + .vehicle-art {
+  z-index: 1;
+}
+
+.driver svg {
+  width: 100%;
+}
+
+.is-taken {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.is-hopping {
+  animation: hop 0.6s 2;
+}
+
+/* はみがき */
+
+.clinic,
+.bathroom,
+.night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.clinic,
+.bathroom {
+  display: grid;
+  place-items: center;
+  padding: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+}
+
+.patient {
+  position: relative;
+  width: min(92vw, (100dvh - var(--clear-top) - var(--clear-bottom)) * 0.75);
+  aspect-ratio: 120 / 160;
+}
+
+.patient > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.tooth {
+  fill: #fff;
+  transition: fill 0.3s;
+}
+
+.tooth.is-dirty {
+  fill: #f2d687;
+}
+
+.germ {
+  position: absolute;
+  width: 18%;
+  translate: -50% -50%;
+  transition: scale 0.15s;
+}
+
+.germ.is-gone {
+  opacity: 0;
+  scale: 0 !important;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
+}
+
+.toothbrush {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 34px);
+  left: 38%;
+  z-index: 5;
+  width: min(56vw, 40vh);
+}
+
+/* 毛先が指の位置に来るようにする。 */
+.toothbrush.is-held {
+  bottom: auto;
+  translate: -14% -24%;
+  rotate: 24deg;
+  transform-origin: 14% 24%;
+}
+
+@media (orientation: landscape) {
+  .toothbrush:not(.is-held) {
+    bottom: 40%;
+    left: 68%;
+  }
+}
+
+/* おふろ */
+
+.bather-box {
+  position: relative;
+  display: block;
+  width: min(92vw, (100dvh - var(--clear-top) - var(--clear-bottom)) * 0.86);
+  aspect-ratio: 300 / 340;
+}
+
+.bather {
+  position: absolute;
+  top: 7%;
+  left: 12%;
+  width: 76%;
+  aspect-ratio: 1;
+}
+
+.bather > svg {
+  width: 100%;
+}
+
+.tub {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.stain {
+  position: absolute;
+  width: 22%;
+  translate: -50% -50%;
+  transition: opacity 0.2s;
+}
+
+.foam {
+  position: absolute;
+  inset: 0;
+}
+
+.suds {
+  position: absolute;
+  width: 15%;
+  height: 15%;
+  margin: -7.5%;
+  background: #fff;
+  border-color: #d3ecf7;
+}
+
+.bath-tool {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 30px);
+  left: 58%;
+  z-index: 5;
+  width: min(26vw, 22vh);
+}
+
+.bath-tool.is-held {
+  bottom: auto;
+  translate: -50% -50%;
+}
+
+.bath-tool.is-held.is-shower {
+  translate: -50% -100%;
+}
+
+/* かくれんぼ */
+
+.meadow {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+}
+
+.wanted {
+  position: fixed;
+  top: calc(var(--safe-top) + 12px);
+  left: calc(var(--safe-left) + 92px);
+  display: flex;
+  gap: 14px;
+  padding: 4px 16px;
+  border-radius: 30px;
+  background: #fff;
+}
+
+.wanted .animal {
+  width: 52px;
+}
+
+/* まだ見つけていない、生まれていない動物は影で見せる。 */
+.wanted .animal:not(.is-found),
+.family .animal:not(.is-born) {
+  filter: brightness(0);
+  opacity: 0.28;
+}
+
+.thicket {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  height: 100%;
+}
+
+.spot {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-height: 0;
+}
+
+.spot .bush {
+  position: relative;
+  width: min(100%, 27vh);
+}
+
+.hider {
+  position: absolute;
+  bottom: 0;
+  width: min(62%, 17vh);
+  /* 耳や頭のてっぺんだけが、草むらの上にのぞく高さ。 */
+  translate: 0 -26%;
+  transition: translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.hider svg {
+  width: 100%;
+}
+
+.spot.is-found .hider {
+  translate: 0 -62%;
+}
+
+.spot.is-peeking .hider {
+  animation: peep 1.4s ease-in-out;
+}
+
+.spot.is-empty .hider {
+  width: 38%;
+  opacity: 0;
+}
+
+.spot.is-fluttering .hider {
+  animation: flutter 1.6s ease-in-out;
+}
+
+@media (orientation: landscape) {
+  .thicket {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+
+  .spot .bush {
+    width: min(90%, 46vh);
+  }
+
+  .hider {
+    width: min(56%, 30vh);
+  }
+
+  .wanted {
+    top: calc(var(--safe-top) + 86px);
+    left: calc(var(--safe-left) + 14px);
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 4px;
+  }
+
+  .wanted .animal {
+    width: 48px;
+  }
+}
+
+/* いろわけ */
+
+.playroom {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.ball-pile {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--count) / 2), auto);
+  justify-content: space-evenly;
+  gap: 4vh;
+}
+
+.ball {
+  position: relative;
+  z-index: 2;
+  width: min(25vw, 20vh);
+}
+
+.ball svg,
+.toy-box svg {
+  width: 100%;
+}
+
+/* 入れたボールは、箱の奥の板より手前、前の板より後ろに置く。 */
+.box-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ball.locked {
+  z-index: 1;
+}
+
+.box-front {
+  position: relative;
+  z-index: 2;
+}
+
+.box-shelf {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.toy-box {
+  position: relative;
+  width: min(30vw, 32vh);
+}
+
+@media (orientation: landscape) {
+  .ball-pile {
+    grid-template-columns: repeat(var(--count), auto);
+  }
+
+  .ball {
+    width: min(14vw, 28vh);
+  }
+
+  .toy-box {
+    width: min(26vw, 48vh);
+  }
+}
+
+/* はなび */
+
+.audience {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--safe-bottom) * -0.2 - 14px);
+  left: 0;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.audience .animal {
+  width: min(24vw, 24vh);
+}
+
+.stage-fireworks .ripple {
+  border-width: 5px;
+}
+
+/* たまご */
+
+.coop {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.nest {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(80vw, 56vh);
+}
+
+.nest-front {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: -20%;
+  pointer-events: none;
+}
+
+.egg {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+  aspect-ratio: 120 / 150;
+  animation: lay 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.egg > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+
+.egg svg {
+  width: 100%;
+}
+
+.egg-baby {
+  padding: 0 4%;
+  animation: hatch 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.egg-top {
+  animation: fly-off 0.8s ease-out forwards;
+}
+
+.family {
+  display: flex;
+  justify-content: space-evenly;
+  width: 100%;
+  max-width: 560px;
+  padding: 10px 8px;
+  border-radius: 28px;
+  background: #fff3df;
+}
+
+.family .animal {
+  width: min(16vw, 13vh);
+}
+
+@media (orientation: landscape) {
+  .coop {
+    flex-direction: row;
+  }
+
+  .nest {
+    width: min(44vw, 76vh);
+  }
+
+  .family {
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto;
+    max-width: 66vh;
+  }
+
+  .family .animal {
+    width: 18vh;
+  }
+}
+
 /* 保護者向けの画面 */
 
 .parent {
@@ -921,6 +1635,76 @@ svg {
   }
 }
 
+@keyframes scenery {
+  to {
+    transform: translateX(-480px);
+  }
+}
+
+@keyframes track {
+  to {
+    background-position-x: -48px;
+  }
+}
+
+@keyframes rattle {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes hop {
+  40% {
+    translate: 0 -16%;
+  }
+}
+
+@keyframes peep {
+  40%,
+  60% {
+    translate: 0 -52%;
+  }
+}
+
+@keyframes flutter {
+  0% {
+    translate: 0 -30%;
+    opacity: 1;
+  }
+  30% {
+    translate: -50% -170%;
+    rotate: -14deg;
+  }
+  60% {
+    translate: 40% -230%;
+    rotate: 14deg;
+    opacity: 1;
+  }
+  100% {
+    translate: 120% -330%;
+    opacity: 0;
+  }
+}
+
+@keyframes lay {
+  from {
+    transform: translateY(-40%) scale(0.4);
+  }
+}
+
+@keyframes hatch {
+  from {
+    transform: translateY(40%) scale(0.5);
+  }
+}
+
+@keyframes fly-off {
+  to {
+    transform: translate(46%, -80%) rotate(70deg);
+    opacity: 0;
+  }
+}
+
 @keyframes ring {
   30% {
     transform: scale(1.04, 0.86);
@@ -931,7 +1715,16 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .icon-balloons svg,
   .eyes,
-  .theater .is-hiding {
+  .theater .is-hiding,
+  .is-running .wagon {
     animation: none;
+  }
+
+  .hills {
+    animation-duration: 18s;
+  }
+
+  .track {
+    animation-duration: 1.5s;
   }
 }

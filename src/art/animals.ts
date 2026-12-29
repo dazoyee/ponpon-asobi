@@ -176,6 +176,63 @@ export const animals: readonly Animal[] = [
       <ellipse cx="60" cy="86" rx="29" ry="20" fill="#f7b6c2"/>
       ${mirror('<ellipse cx="49" cy="81" rx="3.5" ry="4.5" fill="#b85a70"/>')}`,
   },
+  {
+    name: 'ぺんぎん',
+    cry: 'ぺたぺた',
+    ground: '#9fdcf5',
+    paw: '#2f3d6e',
+    mouth: { x: 60, y: 80, size: 7 },
+    eyes: { left: 44, right: 76, y: 58 },
+    body: `
+      <ellipse cx="60" cy="64" rx="46" ry="44" fill="#3f5191"/>
+      ${mirror('<ellipse cx="45" cy="62" rx="20" ry="23" fill="#ffffff"/>')}
+      <ellipse cx="60" cy="82" rx="31" ry="22" fill="#ffffff"/>
+      ${cheeks(34, 77)}
+      <path d="M49 72Q60 62 71 72Q60 83 49 72Z" fill="#ff9f2b" stroke="#ff9f2b" stroke-width="4" stroke-linejoin="round"/>`,
+  },
+  {
+    name: 'かめ',
+    cry: 'のそのそ',
+    ground: '#ffb37a',
+    paw: '#7dbb58',
+    mouth: { x: 60, y: 90, size: 9 },
+    eyes: { left: 45, right: 75, y: 72 },
+    body: `
+      <path d="M8 70C6 30 32 8 60 8C88 8 114 30 112 70Z" fill="#3f8a58"/>
+      <g fill="#6bb57c"><path d="M48 18H72L80 36L60 46L40 36Z"/><path d="M36 26L30 42L14 54Q16 36 36 26Z"/><path d="M84 26L90 42L106 54Q104 36 84 26Z"/></g>
+      <ellipse cx="60" cy="78" rx="39" ry="33" fill="#9bd673"/>
+      ${cheeks(33, 85)}
+      ${mirror('<circle cx="56" cy="79" r="1.8" fill="#4f7f35"/>')}`,
+  },
+  {
+    name: 'きょうりゅう',
+    cry: 'ぎゃおー',
+    ground: '#ffd46b',
+    paw: '#3a9c8c',
+    mouth: { x: 60, y: 92, size: 12 },
+    eyes: { left: 40, right: 80, y: 54 },
+    body: `
+      <g fill="#f2694f" stroke="#f2694f" stroke-width="4" stroke-linejoin="round"><path d="M50 26L60 6L70 26Z"/><path d="M26 38L28 16L46 28Z"/><path d="M94 38L92 16L74 28Z"/></g>
+      <ellipse cx="60" cy="62" rx="44" ry="38" fill="#4fb5a4"/>
+      <ellipse cx="60" cy="86" rx="37" ry="25" fill="#8edccd"/>
+      ${mirror('<ellipse cx="52" cy="74" rx="3" ry="4" fill="#2f7d70"/>')}
+      ${cheeks(26, 76)}`,
+  },
+  {
+    name: 'わに',
+    cry: 'ぱくぱく',
+    ground: '#c9b2f2',
+    paw: '#2f7d45',
+    mouth: { x: 60, y: 98, size: 14 },
+    eyes: { left: 38, right: 82, y: 32 },
+    body: `
+      ${mirror('<circle cx="38" cy="33" r="18" fill="#3f9a57"/><circle cx="38" cy="32" r="11" fill="#ffffff"/>')}
+      <ellipse cx="60" cy="58" rx="42" ry="26" fill="#3f9a57"/>
+      <rect x="14" y="54" width="92" height="60" rx="28" fill="#57b56d"/>
+      ${mirror('<ellipse cx="49" cy="66" rx="4" ry="3" fill="#256b39"/>')}
+      <path d="M26 84H94" stroke="#2f7d45" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M30 84L35 94L40 84ZM80 84L85 94L90 84Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>`,
+  },
 ];
 
 export function animalNamed(name: string): Animal {

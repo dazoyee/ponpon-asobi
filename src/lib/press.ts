@@ -1,6 +1,6 @@
 import { centerOf, type Point } from './dom';
 
-function onKeyboardClick(node: HTMLElement, signal: AbortSignal, run: () => void): void {
+export function onKeyboardClick(node: HTMLElement, signal: AbortSignal, run: () => void): void {
   // 指やマウスの click は detail が 1 以上になる。0 はキーボードと支援技術による操作。
   node.addEventListener('click', (event) => event.detail === 0 && run(), { signal });
 }

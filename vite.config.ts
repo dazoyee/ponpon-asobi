@@ -14,7 +14,7 @@ export default defineConfig({
         lang: 'ja',
         name: 'ぽんぽんあそび',
         short_name: 'ぽんぽん',
-        description: '2 歳ごろの子どもが、触って遊べる 8 つのミニゲーム。',
+        description: '2 歳ごろの子どもが、触って遊べるミニゲーム集。',
         display: 'standalone',
         orientation: 'portrait',
         theme_color: '#2b2440',
