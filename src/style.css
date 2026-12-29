@@ -1,0 +1,937 @@
+@font-face {
+  font-family: 'Zen Maru Gothic Kana';
+  src: url('./assets/zen-maru-gothic-kana-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Zen Maru Gothic Kana';
+  src: url('./assets/zen-maru-gothic-digits-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
+:root {
+  --ink: #2b2440;
+  --kana: 'Zen Maru Gothic Kana', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  /* もどるボタンに重ならない余白。縦向きは上、横向きは左に取る。 */
+  --clear-top: calc(var(--safe-top) + 84px);
+  --clear-left: calc(var(--safe-left) + 16px);
+  --clear-right: calc(var(--safe-right) + 16px);
+  --clear-bottom: calc(var(--safe-bottom) + 20px);
+  color-scheme: light;
+}
+
+@media (orientation: landscape) {
+  :root {
+    --clear-top: calc(var(--safe-top) + 16px);
+    --clear-left: calc(var(--safe-left) + 84px);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--ink);
+  font-family: var(--kana);
+  font-weight: 900;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  touch-action: none;
+  cursor: pointer;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 5px solid var(--ink);
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 8px #fff;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+}
+
+/* 最初の画面 */
+
+.home {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  isolation: isolate;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 12px) 6px calc(var(--safe-left) + 16px);
+  background: var(--ink);
+  color: #fff;
+}
+
+.strip h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.parent-button {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: #4a4166;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.parent-button span {
+  position: relative;
+}
+
+.parent-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #7d6bb8;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.parent-button.is-holding::before {
+  transform: scaleX(1);
+  transition: transform var(--hold) linear;
+}
+
+.tiles {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 10px 10px;
+  font-size: clamp(20px, 6vw, 30px);
+  line-height: 1.2;
+}
+
+.tile:nth-last-child(-n + 2) {
+  padding-bottom: calc(var(--safe-bottom) * 0.6 + 10px);
+}
+
+.tile-art {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  transition: scale 0.15s;
+}
+
+.tile-art > svg,
+.tile-art > span {
+  width: 100%;
+  height: 100%;
+}
+
+.tile:active .tile-art {
+  scale: 0.9;
+}
+
+.tile-art > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-art > span svg {
+  flex: none;
+}
+
+.icon-balloons svg {
+  --height: min(96cqh, 56cqw);
+  width: calc(var(--height) * 2 / 3);
+  height: var(--height);
+  margin: 0 -2cqw;
+  animation: bob 3.2s ease-in-out infinite alternate;
+}
+
+.icon-balloons svg:nth-child(2) {
+  z-index: 1;
+  translate: 0 -4%;
+  animation-delay: -1.4s;
+}
+
+.icon-balloons svg:nth-child(3) {
+  animation-delay: -2.3s;
+}
+
+.icon-shapes svg {
+  width: min(58cqh, 35cqw);
+  height: min(58cqh, 35cqw);
+  translate: 0 -16%;
+}
+
+.icon-shapes svg:nth-child(2) {
+  translate: 0 26%;
+}
+
+.icon-counting {
+  gap: 2cqw;
+}
+
+.icon-counting > span {
+  position: relative;
+}
+
+.icon-counting svg {
+  width: min(64cqh, 30cqw);
+  height: min(64cqh, 30cqw);
+}
+
+.icon-counting b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 14%;
+  color: #fff;
+  font-size: min(32cqh, 15cqw);
+  line-height: 1;
+}
+
+.icon-feeding .animal {
+  width: min(100cqh, 70cqw);
+  height: min(100cqh, 70cqw);
+}
+
+.icon-feeding .food {
+  width: min(52cqh, 38cqw);
+  height: min(52cqh, 38cqw);
+  margin-left: -10cqw;
+  align-self: flex-end;
+}
+
+@media (orientation: landscape) {
+  .tiles {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+
+  .tile {
+    font-size: clamp(18px, 6vh, 30px);
+  }
+
+  .strip {
+    padding-block: 2px;
+  }
+}
+
+/* 遊びの画面 */
+
+.stage,
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage.is-closing {
+  pointer-events: none;
+}
+
+.back {
+  position: absolute;
+  top: calc(var(--safe-top) + 12px);
+  left: calc(var(--safe-left) + 12px);
+  width: 60px;
+  height: 60px;
+  padding: 14px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 4px rgb(43 36 64 / 0.16);
+}
+
+.back:active {
+  scale: 0.9;
+}
+
+.back:focus-visible {
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.ripple,
+.scrap,
+.float-word {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.ripple {
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  border: 8px solid #fff;
+  border-radius: 50%;
+}
+
+.stage-drawing .ripple {
+  display: none;
+}
+
+.scrap {
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border-radius: 50%;
+}
+
+.scrap-square {
+  border-radius: 2px;
+}
+
+.float-word {
+  color: #fff;
+  font-size: clamp(38px, 12vmin, 64px);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-text-stroke: 10px var(--ink);
+  paint-order: stroke fill;
+}
+
+/* 動物の表情 */
+
+.eyes-happy,
+.mouth-open,
+.is-happy .eyes,
+.is-open .mouth-closed,
+.is-chewing .mouth-closed {
+  display: none;
+}
+
+.is-happy .eyes-happy,
+.is-open .mouth-open,
+.is-chewing .mouth-open {
+  display: inline;
+}
+
+.eyes,
+.mouth-open {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.eyes {
+  animation: blink 4.4s infinite;
+}
+
+.is-chewing .mouth-open {
+  animation: chew 0.44s 3 both;
+}
+
+.paw {
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.paw-left {
+  transform: translate(-26px, 34px) rotate(-10deg);
+  transform-origin: 30% 60%;
+}
+
+.paw-right {
+  transform: translate(26px, 34px) rotate(10deg);
+  transform-origin: 70% 60%;
+}
+
+.is-hiding .paw {
+  transform: none;
+}
+
+.is-jumping {
+  animation: jump 0.55s;
+}
+
+.is-wiggling {
+  animation: wiggle 0.7s;
+}
+
+.is-calling {
+  animation: call 0.7s;
+}
+
+.is-bumping {
+  animation: bump 0.35s;
+}
+
+/* ふうせん */
+
+.balloon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(30vw, 24vh);
+  will-change: transform;
+}
+
+.balloon svg {
+  width: 100%;
+}
+
+/* どうぶつ */
+
+.quilt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+}
+
+.patch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(26px, 8vmin, 42px);
+  line-height: 1.1;
+}
+
+.patch .animal {
+  width: min(38vw, 30vh);
+}
+
+@media (orientation: landscape) {
+  .quilt {
+    grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+  }
+
+  .patch .animal {
+    width: min(20vw, 52vh);
+  }
+}
+
+/* かたち */
+
+.shape-board {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+.shape-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.shape-slot {
+  flex: none;
+  width: min(29vw, 34vh);
+}
+
+.shape-slot svg {
+  width: 100%;
+}
+
+.shape-board:has(.shape-row > :only-child) .shape-slot {
+  width: min(48vw, 38vh);
+}
+
+.shape-piece {
+  position: relative;
+  z-index: 1;
+}
+
+.is-dragging {
+  z-index: 10;
+  scale: 1.12;
+}
+
+.locked {
+  pointer-events: none;
+}
+
+/* かず */
+
+.orchard {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6vh;
+}
+
+.tree {
+  position: relative;
+  width: min(92vw, 52vh);
+}
+
+.fruit {
+  position: absolute;
+  z-index: 1;
+  width: 25%;
+  margin: -12.5%;
+}
+
+.basket {
+  position: relative;
+  z-index: 2;
+  width: min(74vw, 40vh);
+  pointer-events: none;
+}
+
+.basket-count {
+  position: absolute;
+  inset: 24% 0 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: min(20vw, 11vh);
+  line-height: 1;
+  -webkit-text-stroke: 10px var(--ink);
+  paint-order: stroke fill;
+}
+
+@media (orientation: landscape) {
+  .orchard {
+    flex-direction: row;
+    gap: 6vw;
+  }
+
+  .tree {
+    width: min(48vw, 84vh);
+  }
+
+  .basket {
+    width: min(32vw, 70vh);
+  }
+
+  .basket-count {
+    font-size: 18vh;
+  }
+}
+
+/* いないいないばあ */
+
+.theater {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11vh;
+  width: 100%;
+  font-size: clamp(38px, 12vmin, 72px);
+  line-height: 1.2;
+}
+
+.theater .animal {
+  width: min(80vw, 56vh);
+}
+
+.theater .is-hiding {
+  animation: peek 2.2s ease-in-out infinite;
+}
+
+/* ごはん */
+
+.table {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.guest {
+  width: min(74vw, 46vh);
+}
+
+.guest svg,
+.serving svg {
+  width: 100%;
+}
+
+.tray {
+  display: flex;
+  justify-content: space-evenly;
+  width: 100%;
+  max-width: 560px;
+  padding: 14px 8px;
+  border-radius: 28px;
+  background: #fff3df;
+}
+
+.serving {
+  position: relative;
+  z-index: 3;
+  width: min(25vw, 18vh);
+}
+
+.is-eaten {
+  visibility: hidden;
+}
+
+@media (orientation: landscape) {
+  .table {
+    flex-direction: row;
+    gap: 4vw;
+  }
+
+  .guest {
+    width: min(38vw, 80vh);
+  }
+
+  .tray {
+    width: auto;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .serving {
+    width: min(13vw, 30vh);
+  }
+}
+
+/* おえかき */
+
+.paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.crayon-box {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 12px 8px calc(var(--safe-bottom) + 12px);
+  background: #efe9f7;
+}
+
+.crayon,
+.eraser {
+  width: min(13.5vw, 64px);
+  aspect-ratio: 1;
+}
+
+.crayon {
+  border: 5px solid #fff;
+  border-radius: 50%;
+  transition: scale 0.15s;
+}
+
+.crayon[aria-pressed='true'] {
+  scale: 1.18;
+  border-color: var(--ink);
+}
+
+.eraser:active {
+  scale: 0.88;
+}
+
+@media (orientation: landscape) {
+  .crayon-box {
+    top: 0;
+    left: auto;
+    flex-direction: column;
+    padding: 8px calc(var(--safe-right) + 12px) 8px 12px;
+  }
+
+  .crayon,
+  .eraser {
+    width: min(13.5vh, 64px);
+  }
+}
+
+/* おんがく */
+
+.xylophone {
+  position: absolute;
+  inset: var(--clear-top) var(--clear-right) var(--clear-bottom) var(--clear-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar {
+  flex: 1;
+  width: calc(100% - var(--step) * 4.5%);
+  border-radius: 18px;
+  font-size: clamp(24px, 8vmin, 40px);
+  line-height: 1;
+}
+
+.bar.is-ringing {
+  animation: ring 0.4s;
+}
+
+@media (orientation: landscape) {
+  .xylophone {
+    flex-direction: row;
+  }
+
+  .bar {
+    width: auto;
+    height: calc(100% - var(--step) * 6%);
+  }
+}
+
+/* 保護者向けの画面 */
+
+.parent {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  padding: 24px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.7 system-ui, sans-serif;
+  touch-action: pan-y;
+}
+
+.parent::backdrop {
+  background: rgb(43 36 64 / 0.7);
+}
+
+.parent h2 {
+  outline: none;
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.parent h3 {
+  margin: 24px 0 4px;
+  font-size: 17px;
+}
+
+.parent p,
+.parent ol {
+  margin: 4px 0;
+}
+
+.parent ol {
+  padding-left: 1.5em;
+}
+
+.parent .voice-note {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff0c9;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  border-bottom: 1px solid #e2dcec;
+  touch-action: pan-y;
+}
+
+.toggle input {
+  appearance: none;
+  position: relative;
+  width: 54px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: #a59dba;
+  transition: background 0.2s;
+}
+
+.toggle input::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.2s;
+}
+
+.toggle input:checked {
+  background: #2f7d4f;
+}
+
+.toggle input:checked::before {
+  translate: 22px 0;
+}
+
+.toggle input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.close {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 24px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-6%) rotate(3deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes chew {
+  0%,
+  100% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(0.9);
+  }
+}
+
+@keyframes jump {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.1, 0.88) translateY(4%);
+  }
+  50% {
+    transform: scale(0.94, 1.1) translateY(-14%);
+  }
+  80% {
+    transform: scale(1.06, 0.94);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  40%,
+  80% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+
+@keyframes call {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes bump {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes peek {
+  50% {
+    transform: rotate(3deg) translateY(-2%);
+  }
+}
+
+@keyframes ring {
+  30% {
+    transform: scale(1.04, 0.86);
+    filter: brightness(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-balloons svg,
+  .eyes,
+  .theater .is-hiding {
+    animation: none;
+  }
+}
