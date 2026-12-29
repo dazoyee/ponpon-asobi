@@ -10,8 +10,9 @@ interface DragOptions {
   onTap: () => void;
 }
 
+/** 動いている途中なら、その時点の見た目の位置を返す。 */
 function offsetOf(node: HTMLElement): Point {
-  const [x = 0, y = 0] = node.style.translate.split(' ').map(parseFloat);
+  const [x = 0, y = 0] = getComputedStyle(node).translate.split(' ').map(parseFloat);
   return { x: x || 0, y: y || 0 };
 }
 
@@ -46,6 +47,7 @@ export function draggable(node: HTMLElement, options: DragOptions): void {
   const { signal, onGrab, onDrop, onTap } = options;
   let pointer: number | null = null;
   let start: Point = { x: 0, y: 0 };
+  let origin: Point = { x: 0, y: 0 };
   let moved = false;
 
   node.addEventListener(
@@ -55,6 +57,10 @@ export function draggable(node: HTMLElement, options: DragOptions): void {
       pointer = event.pointerId;
       start = { x: event.clientX, y: event.clientY };
       moved = false;
+      // 元の位置へ戻る途中でも、つかんだ場所からそのまま動かせるようにする。
+      origin = offsetOf(node);
+      for (const animation of node.getAnimations()) animation.cancel();
+      moveTo(node, origin);
       node.setPointerCapture(event.pointerId);
       node.classList.add('is-dragging');
       onGrab?.();
@@ -66,9 +72,9 @@ export function draggable(node: HTMLElement, options: DragOptions): void {
     'pointermove',
     (event) => {
       if (event.pointerId !== pointer) return;
-      const offset = { x: event.clientX - start.x, y: event.clientY - start.y };
-      moved ||= Math.hypot(offset.x, offset.y) > TAP_SLOP;
-      if (moved) moveTo(node, offset);
+      const delta = { x: event.clientX - start.x, y: event.clientY - start.y };
+      moved ||= Math.hypot(delta.x, delta.y) > TAP_SLOP;
+      if (moved) moveTo(node, { x: origin.x + delta.x, y: origin.y + delta.y });
     },
     { signal },
   );
@@ -77,11 +83,9 @@ export function draggable(node: HTMLElement, options: DragOptions): void {
     if (event.pointerId !== pointer) return;
     pointer = null;
     node.classList.remove('is-dragging');
-    if (!moved) {
-      onTap();
-    } else if (!onDrop(centerOf(node))) {
-      void animateTo(node, { x: 0, y: 0 }, 1, 320);
-    }
+    if (!moved) onTap();
+    const accepted = node.classList.contains('locked') || (moved && onDrop(centerOf(node)));
+    if (!accepted) void animateTo(node, { x: 0, y: 0 }, 1, 320);
   };
   node.addEventListener('pointerup', finish, { signal });
   node.addEventListener('pointercancel', finish, { signal });

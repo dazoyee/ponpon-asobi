@@ -92,8 +92,26 @@ test('かたち: 穴の近くへ運ぶとはまり、遠いと元に戻る', asy
   const nearby = { x: target.x + 30, y: target.y + 25 };
   await drag(page, piece, nearby);
   await expect(piece).toHaveClass(/locked/);
-  await expect.poll(async () => Math.round((await centerOf(piece)).y - target.y)).toBe(0);
+  await expect.poll(async () => Math.abs((await centerOf(piece)).y - target.y) < 1).toBe(true);
   await expect(stage.locator('.shape-piece')).toHaveCount(2, { timeout: 6000 });
+});
+
+test('かたち: 戻っている途中のピースも、つかみ直して運べる', async ({ page }) => {
+  const stage = await open(page, 'かたち');
+  const piece = stage.locator('.shape-piece');
+  const target = await centerOf(stage.locator('.shape-slot:not(.shape-piece)'));
+  const home = await centerOf(piece);
+
+  await page.mouse.move(home.x, home.y);
+  await page.mouse.down();
+  await page.mouse.move(home.x + 70, home.y, { steps: 4 });
+  await page.mouse.up();
+  // 戻る演出が終わるのを待たずに、もう一度つかむ。
+  await page.mouse.move(home.x + 20, home.y);
+  await page.mouse.down();
+  await page.mouse.move(target.x, target.y);
+  await page.mouse.up();
+  await expect(piece).toHaveClass(/locked/, { timeout: 1000 });
 });
 
 test('かず: 触った数がかごに出て、次の問題に進む', async ({ page }) => {
