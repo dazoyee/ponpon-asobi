@@ -5,6 +5,7 @@ import { button, centerOf, el, type Point } from './lib/dom';
 import { ripple } from './lib/effects';
 import { onHold, onRelease } from './lib/press';
 import { unlockSound } from './lib/sound';
+import { applyUpdate, initUpdate } from './lib/update';
 import { hush, say, unlockVoice } from './lib/voice';
 import { keepAwake } from './lib/wake-lock';
 import { createParentDialog } from './parent';
@@ -69,6 +70,7 @@ function openGame(game: Game, tile: HTMLElement, at: Point): void {
     void wipe(stage, centerOf(tile), 'close').then(() => {
       stage.remove();
       playing = false;
+      applyUpdate();
     });
   });
 }
@@ -78,6 +80,7 @@ function createHome(): HTMLElement {
   const strip = el('header', 'strip', '<h1>ぽんぽんあそび</h1>');
   const parentButton = button('parent-button', 'おうちの方へ（長押しで開く）', '<span>おうちのひと</span>');
   const dialog = createParentDialog(forever);
+  dialog.addEventListener('close', applyUpdate);
   onHold(parentButton, HOLD_MS, forever, () => dialog.showModal());
   strip.append(parentButton);
 
@@ -95,6 +98,7 @@ function createHome(): HTMLElement {
 
 const home = createHome();
 app.append(home);
+initUpdate(() => !playing && !document.querySelector('dialog[open]'));
 
 for (const type of ['pointerup', 'touchend', 'click', 'keydown'] as const) {
   document.addEventListener(
