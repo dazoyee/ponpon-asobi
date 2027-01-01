@@ -89,8 +89,9 @@ export function burst(field: HTMLElement, at: Point, color: string): void {
   }
 }
 
-/** できたときの紙ふぶき。 */
+/** できたときの紙ふぶき。遊んだ記録が数えられるように、field に celebrate イベントも送る。 */
 export function celebrate(field: HTMLElement): void {
+  field.dispatchEvent(new Event('celebrate'));
   sound.cheer();
   const count = calm.matches ? 8 : 36;
   for (let i = 0; i < count; i++) {

@@ -1,6 +1,7 @@
 import { el } from './lib/dom';
 import { changeSetting, settings, type Settings } from './lib/settings';
 import { hasJapaneseVoice } from './lib/voice';
+import { createPlaysPanel } from './plays-panel';
 
 function toggle(key: keyof Settings, label: string, signal: AbortSignal): HTMLElement {
   const row = el('label', 'toggle', `<span>${label}</span>`);
@@ -14,7 +15,7 @@ function toggle(key: keyof Settings, label: string, signal: AbortSignal): HTMLEl
 }
 
 /** 保護者向けの設定と案内。 */
-export function createParentDialog(signal: AbortSignal): HTMLDialogElement {
+export function createParentDialog(signal: AbortSignal): { dialog: HTMLDialogElement; open: () => void } {
   const dialog = el(
     'dialog',
     'parent',
@@ -48,9 +49,14 @@ export function createParentDialog(signal: AbortSignal): HTMLDialogElement {
       <p>消音モードを解除して、音量を上げてください。</p>
     </section>
 
+    <section class="play-record">
+      <h3>遊んだ記録</h3>
+      <p>どの遊びをどれだけ遊んだかを、この端末の中だけに残します。外へは送信しません。</p>
+    </section>
+
     <section>
       <h3>このアプリについて</h3>
-      <p>広告、課金、ほかのサイトへのリンクはありません。遊んだ内容は、記録も送信もしません。一度開いたあとは、通信がなくても遊べます。</p>
+      <p>広告、課金、ほかのサイトへのリンクはありません。一度開いたあとは、通信がなくても遊べます。</p>
     </section>
 
     <form method="dialog"><button class="close">とじる</button></form>`,
@@ -63,8 +69,15 @@ export function createParentDialog(signal: AbortSignal): HTMLDialogElement {
   const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   dialog.querySelector<HTMLElement>('.add-to-home')!.hidden = installed;
 
-  // 音声の一覧は読み込みが遅れることがあるため、開くたびに確かめる。
+  const plays = createPlaysPanel(signal);
+  dialog.querySelector('.play-record')!.append(toggle('record', '記録を残す', signal), plays.panel);
+
   const note = dialog.querySelector<HTMLElement>('.voice-note')!;
-  dialog.addEventListener('toggle', () => (note.hidden = hasJapaneseVoice()), { signal });
-  return dialog;
+  const open = () => {
+    // 音声の一覧は読み込みが遅れることがあるため、開くたびに確かめる。
+    note.hidden = hasJapaneseVoice();
+    plays.update();
+    dialog.showModal();
+  };
+  return { dialog, open };
 }

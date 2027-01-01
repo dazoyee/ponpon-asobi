@@ -73,5 +73,6 @@ export const musicGame: Game = {
       <path d="M114 94L68 52" stroke="#e8c583" stroke-width="6" stroke-linecap="round"/>
       <circle cx="66" cy="50" r="11" fill="#ffffff"/>
     </svg>`,
+  endless: true,
   mount,
 };

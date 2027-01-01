@@ -60,5 +60,6 @@ export const peekabooGame: Game = {
   color: '#a98be8',
   textColor: INK,
   icon: drawAnimal(animalNamed('うさぎ'), { paws: true, className: 'is-hiding' }),
+  endless: true,
   mount,
 };

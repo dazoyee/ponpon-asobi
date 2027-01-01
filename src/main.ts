@@ -3,6 +3,7 @@ import { games } from './games';
 import type { Game } from './games/game';
 import { button, centerOf, el, type Point } from './lib/dom';
 import { ripple } from './lib/effects';
+import { trackPlay } from './lib/plays';
 import { onHold, onRelease } from './lib/press';
 import { unlockSound } from './lib/sound';
 import { applyUpdate, initUpdate } from './lib/update';
@@ -53,6 +54,7 @@ function openGame(game: Game, tile: HTMLElement, at: Point): void {
   field.addEventListener('pointerdown', (event) => ripple(field, { x: event.clientX, y: event.clientY }), {
     signal,
   });
+  trackPlay(field, game.id, signal);
   say(game.title);
   game.mount(field, signal);
   keepAwake(stage, signal);
@@ -79,9 +81,9 @@ function createHome(): HTMLElement {
   const screen = el('main', 'home');
   const strip = el('header', 'strip', '<h1>ぽんぽんあそび</h1>');
   const parentButton = button('parent-button', 'おうちの方へ（長押しで開く）', '<span>おうちのひと</span>');
-  const dialog = createParentDialog(forever);
+  const { dialog, open } = createParentDialog(forever);
   dialog.addEventListener('close', applyUpdate);
-  onHold(parentButton, HOLD_MS, forever, () => dialog.showModal());
+  onHold(parentButton, HOLD_MS, forever, open);
   strip.append(parentButton);
 
   const tiles = el('div', 'tiles');

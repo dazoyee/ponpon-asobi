@@ -158,5 +158,6 @@ export const drawingGame: Game = {
         <rect x="88" y="13" width="20" height="21" fill="#ffffff" opacity=".45"/>
       </g>
     </svg>`,
+  endless: true,
   mount,
 };

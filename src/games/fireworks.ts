@@ -239,5 +239,6 @@ export const fireworksGame: Game = {
     <svg viewBox="0 0 100 100" aria-hidden="true">
       ${petals(12, 34, 46, '#ffd02e')}${petals(12, 20, 28, '#ff86ae')}${petals(6, 7, 12, '#6cc9ff')}
     </svg>`,
+  endless: true,
   mount,
 };

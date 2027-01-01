@@ -6,6 +6,8 @@ export interface Game {
   /** 背景色の上で読みやすい文字色。 */
   textColor: string;
   icon: string;
+  /** 「できた」の区切りがなく、紙ふぶきが出ない遊び。 */
+  endless?: boolean;
   /** field に遊びを組み立てる。signal が中断されたら、処理をすべて止める。 */
   mount: (field: HTMLElement, signal: AbortSignal) => void;
 }
