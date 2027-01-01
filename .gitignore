@@ -3,3 +3,6 @@ dist/
 test-results/
 playwright-report/
 *.local
+
+# 個人用のエージェント向け指示
+AGENTS.local.md
