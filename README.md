@@ -3,6 +3,8 @@
 2 歳ごろの子どもが、iPhone の画面を触って遊べるミニゲーム集です。
 色・形・数・言葉に触れられる遊びを集めていて、失敗や時間切れはありません。
 
+**公開URL: https://dazoyee.github.io/ponpon-asobi/**
+
 ![最初の画面と、遊んでいる最中の画面](docs/screenshot.png)
 
 ## 遊べるもの
